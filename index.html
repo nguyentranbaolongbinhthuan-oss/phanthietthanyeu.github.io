@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phan Thiết Thân Yêu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF6E5;
+    --cream-2: #FDEBD0;
+    --sand: #F4A261;
+    --sand-light: #FDE4CF;
+    --coral: #E76F51;
+    --coral-dark: #C8553D;
+    --ocean: #0096C7;
+    --ocean-light: #48CAE4;
+    --wood: #8D5524;
+    --wood-dark: #5C3618;
+    --green: #4CAF50;
+    --green-dark: #357A38;
+    --shadow: 0 8px 24px rgba(92, 54, 24, 0.22);
+    --ui-font: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--ui-font);
+    background: #8fd3e8;
+    color: var(--wood-dark);
+  }
+
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: var(--ui-font);
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* ===== LOGO BANNER ===== */
+  .logo-banner {
+    background: var(--cream);
+    border: 4px solid var(--wood);
+    border-radius: 26px;
+    padding: 6px 22px 8px;
+    text-align: center;
+    box-shadow: 0 5px 0 var(--wood-dark), 0 10px 20px rgba(0,0,0,0.18);
+    line-height: 1.02;
+    position: relative;
+  }
+  .logo-banner .l1 {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(17px, 2.3vw, 27px);
+    color: #E76F51;
+    -webkit-text-stroke: 1px #7A2E1A;
+    text-shadow: 0 2px 0 #7A2E1A;
+    letter-spacing: 0.4px;
+  }
+  .logo-banner .l2 {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(14px, 1.9vw, 22px);
+    color: #D98A18;
+    -webkit-text-stroke: 0.8px #6A3E0A;
+    text-shadow: 0 2px 0 #6A3E0A;
+    letter-spacing: 0.6px;
+  }
+
+  /* ===== HUD COMMON ===== */
+  .pill-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid var(--wood);
+    background: var(--cream);
+    box-shadow: 0 3px 0 var(--wood-dark), 0 6px 12px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 19px;
+    color: var(--wood-dark);
+    transition: transform 0.1s;
+    padding: 0;
+  }
+  .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
+  .pill-btn:hover { background: #FFFBF0; }
+
+  #hudLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+  #hudLayer.active { display: block; }
+  #hudLayer .interactive { pointer-events: auto; }
+
+  /* Top bar */
+  .hud-top-left {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 246, 229, 0.96);
+    border: 3px solid var(--wood);
+    border-radius: 40px;
+    padding: 6px 16px 6px 6px;
+    box-shadow: 0 4px 0 var(--wood-dark), var(--shadow);
+  }
+  .avatar-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid var(--coral);
+    background: #FFE5B4;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .player-meta .p-name {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--wood-dark);
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-meta .p-xu {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #B45F06;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .energy-wrap {
+    margin-top: 3px;
+    width: 126px;
+    height: 14px;
+    background: #E2D1B3;
+    border-radius: 10px;
+    border: 2px solid var(--wood);
+    position: relative;
+    overflow: hidden;
+  }
+  .energy-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #66BB6A, #43A047);
+    transition: width 0.25s ease;
+  }
+  .energy-text {
+    position: absolute;
+    inset: 0;
+    font-size: 9px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hud-top-center {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hud-top-right {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .top-icons-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 42px);
+    gap: 7px;
+  }
+  .top-icons-grid .pill-btn { width: 42px; height: 42px; font-size: 18px; }
+  .minimap-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 4px solid var(--wood);
+    background: #d8f3dc;
+    box-shadow: 0 4px 0 var(--wood-dark), var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  canvas#minimapCanvas { width: 100%; height: 100%; display: block; }
+  .minimap-zoom {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--wood);
+    background: var(--cream);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  /* Time chip */
+  .time-chip {
+    position: fixed;
+    top: 76px;
+    left: 16px;
+    background: rgba(255,246,229,0.92);
+    border: 2px solid var(--wood);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--wood-dark);
+    box-shadow: 0 2px 0 rgba(92,54,24,0.3);
+  }
+
+  /* Chat Panel (PC) */
+  .chat-panel {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    width: 300px;
+    background: rgba(34, 48, 60, 0.78);
+    backdrop-filter: blur(6px);
+    border: 2.5px solid rgba(255,246,229,0.65);
+    border-radius: 16px;
+    overflow: hidden;
+    color: #fff;
+    box-shadow: var(--shadow);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .chat-panel.collapsed .chat-body,
+  .chat-panel.collapsed .chat-input-row { display: none; }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: rgba(20, 30, 38, 0.55);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .chat-tab {
+    padding: 3px 9px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #dce7ef;
+  }
+  .chat-tab.active { background: rgba(255,255,255,0.22); color: #fff; }
+  .chat-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .chat-body {
+    height: 118px;
+    overflow-y: auto;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .chat-msg { margin-bottom: 4px; word-break: break-word; }
+  .chat-msg b { color: #FFD166; }
+  .chat-msg.sys { color: #90E0EF; font-style: italic; }
+  .chat-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    font-size: 11px;
+    background: rgba(15,24,30,0.45);
+    color: #b7efc5;
+    font-weight: 700;
+  }
+  .online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ADE80;
+    margin-right: 4px;
+  }
+  .chat-input-row {
+    display: flex;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15,24,30,0.55);
+  }
+  .chat-input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #fff;
+    padding: 7px 10px;
+    font-size: 12px;
+    outline: none;
+  }
+  .chat-input-row input::placeholder { color: rgba(255,255,255,0.55); }
+  .chat-input-row button {
+    background: var(--coral);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 0 12px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  /* Hotbar (bottom-center) */
+  .hotbar {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 246, 229, 0.96);
+    border: 3.5px solid var(--wood);
+    border-radius: 22px;
+    padding: 7px 12px;
+    box-shadow: 0 5px 0 var(--wood-dark), var(--shadow);
+  }
+  .hb-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    min-width: 58px;
+    padding: 4px 6px;
+    border-radius: 14px;
+    color: var(--wood-dark);
+    font-family: var(--ui-font);
+    transition: background 0.12s, transform 0.1s;
+  }
+  .hb-btn:hover { background: #FDE4CF; }
+  .hb-btn:active { transform: scale(0.95); }
+  .hb-btn .ico { font-size: 23px; line-height: 1.1; }
+  .hb-btn .lbl { font-size: 11px; font-weight: 700; margin-top: 2px; }
+  .hb-divider { width: 2px; height: 38px; background: #DEC6A4; border-radius: 2px; }
+  .tool-slot {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2.5px solid #C8AD87;
+    background: #F4E6CE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .tool-slot.selected { border-color: var(--coral); background: #FFF2E6; }
+
+  /* Context action prompt (PC) */
+  #interactHint {
+    position: fixed;
+    bottom: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(92, 54, 24, 0.92);
+    color: #fff;
+    padding: 7px 16px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 2px solid #FFE5B4;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    cursor: pointer;
+    z-index: 12;
+  }
+  #interactHint.show { display: flex; align-items: center; gap: 6px; }
+
+  /* Emote bar popup */
+  #emoteBar {
+    position: fixed;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    gap: 8px;
+    background: var(--cream);
+    border: 3px solid var(--wood);
+    border-radius: 20px;
+    padding: 6px 12px;
+    box-shadow: var(--shadow);
+    z-index: 15;
+  }
+  #emoteBar.show { display: flex; }
+  .emote-pick {
+    font-size: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 12px;
+    transition: transform 0.1s;
+  }
+  .emote-pick:hover { transform: scale(1.2); background: #FDE4CF; }
+
+  /* Mobile controls */
+  #joystickZone {
+    position: fixed;
+    left: 18px;
+    bottom: 92px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(255, 246, 229, 0.42);
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    display: none;
+    touch-action: none;
+    pointer-events: auto;
+  }
+  #joystickKnob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 246, 229, 0.94);
+    border: 3px solid var(--wood);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    pointer-events: none;
+  }
+  #mobileActionBtn {
+    position: fixed;
+    right: 18px;
+    bottom: 92px;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 4px solid #FFF6E5;
+    background: linear-gradient(145deg, #F08A6C, #D95D39);
+    color: #fff;
+    font-weight: 800;
+    font-size: 11px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    box-shadow: 0 5px 0 var(--coral-dark), 0 8px 16px rgba(0,0,0,0.25);
+    cursor: pointer;
+    pointer-events: auto;
+    font-family: var(--ui-font);
+  }
+  #mobileActionBtn .m-ico { font-size: 26px; margin-bottom: 2px; }
+  #mobileActionBtn:active { transform: translateY(3px); }
+
+  /* ===== MODAL OVERLAYS (Auth, Char Select, Shop, Minigames, Friends) ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 40, 56, 0.34);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .cream-card {
+    background: var(--cream);
+    border: 4px solid var(--coral);
+    border-radius: 26px;
+    padding: 24px 26px 22px;
+    width: min(440px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 0 var(--wood), 0 18px 40px rgba(0,0,0,0.3);
+    position: relative;
+    text-align: center;
+  }
+  .cream-card.wide { width: min(560px, 100%); }
+  .cream-card .card-logo {
+    margin: -10px auto 14px;
+    display: inline-block;
+  }
+  .card-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--wood-dark);
+    margin: 2px 0 14px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2.5px solid var(--wood);
+    background: #FDE4CF;
+    color: var(--wood-dark);
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Auth Tabs & Buttons */
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #EED9BE;
+    border-radius: 28px;
+    padding: 4px;
+    margin-bottom: 16px;
+    border: 2px solid #D8B994;
+  }
+  .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 24px;
+    font-family: var(--ui-font);
+    font-weight: 800;
+    font-size: 14px;
+    color: #7F5A36;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .auth-tab.active {
+    background: linear-gradient(180deg, #F08161, #D95D39);
+    color: #fff;
+    box-shadow: 0 3px 0 #A94124;
+  }
+  .btn-main {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 28px;
+    font-family: var(--ui-font);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 11px;
+    transition: transform 0.1s;
+    border: 2.5px solid rgba(92,54,24,0.28);
+  }
+  .btn-main:active { transform: translateY(2px); }
+  .btn-google-login {
+    background: #fff;
+    color: #2B2B2B;
+    box-shadow: 0 4px 0 #D5C8B8;
+  }
+  .btn-google-signup {
+    background: linear-gradient(180deg, #F8CA7A, #EBA747);
+    color: var(--wood-dark);
+    box-shadow: 0 4px 0 #BA7922;
+  }
+  .btn-guest {
+    background: linear-gradient(180deg, #48CAE4, #0096C7);
+    color: #fff;
+    box-shadow: 0 4px 0 #026C91;
+    border-color: #026C91;
+  }
+  .btn-coral {
+    background: linear-gradient(180deg, #F08161, #D95D39);
+    color: #fff;
+    box-shadow: 0 4px 0 #A94124;
+    border-color: #A94124;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #9A7452;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 6px 0 10px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1.5px;
+    background: #DFC3A0;
+  }
+  .tagline {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8D6540;
+    margin-top: 8px;
+  }
+
+  /* Character Select */
+  .gender-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .gender-card {
+    background: #F4E2C8;
+    border: 3.5px solid #D6B996;
+    border-radius: 20px;
+    padding: 12px 10px 10px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .gender-card.selected {
+    background: #FFF3DE;
+    border-color: var(--coral);
+    box-shadow: 0 0 0 4px rgba(231, 111, 81, 0.25), 0 6px 0 #C8553D;
+  }
+  .check-badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    border: 2.5px solid #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .gender-card.selected .check-badge { display: flex; }
+  .gender-pill {
+    margin-top: 6px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 4px 12px;
+    display: inline-block;
+    font-weight: 800;
+    font-size: 13px;
+    border: 2px solid #D6B996;
+  }
+  .gender-card.selected .gender-pill {
+    border-color: var(--coral);
+    color: var(--coral-dark);
+  }
+  .custom-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .name-field { flex: 1; min-width: 170px; }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #7F5A36;
+    margin-bottom: 5px;
+  }
+  .name-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 16px;
+    border: 2.5px solid #D6B996;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--wood-dark);
+    outline: none;
+  }
+  .name-input:focus { border-color: var(--coral); }
+  .swatch-row { display: flex; gap: 7px; align-items: center; padding-bottom: 4px; }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65);
+    transition: transform 0.12s;
+  }
+  .swatch.selected { border-color: var(--wood-dark); transform: scale(1.15); }
+
+  /* Shop / List items */
+  .list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .item-card {
+    background: #FFFBF2;
+    border: 2.5px solid #DEC6A4;
+    border-radius: 16px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .item-card .i-ico { font-size: 28px; }
+  .item-card .i-name { font-size: 12.5px; font-weight: 800; }
+  .item-card .i-sub { font-size: 11px; color: #7F5A36; font-weight: 600; }
+  .mini-btn {
+    background: var(--ocean);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 5px 12px;
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 3px;
+  }
+  .mini-btn.coral { background: var(--coral); }
+  .mini-btn.green { background: var(--green); }
+  .mini-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .friend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFBF2;
+    border: 2px solid #DEC6A4;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+
+  /* Minigame bar */
+  .mg-bar {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    border-radius: 18px;
+    background: #E2D1B3;
+    border: 3px solid var(--wood);
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .mg-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #66BB6A, #43A047);
+    border-left: 2px solid #2E7D32;
+    border-right: 2px solid #2E7D32;
+  }
+  .mg-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: #E76F51;
+    border: 2px solid #fff;
+    border-radius: 4px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: 86px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: rgba(92, 54, 24, 0.94);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 2px solid #FFE5B4;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 60;
+    text-align: center;
+    max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== MOBILE RESPONSIVE ===== */
+  @media (max-width: 780px), (pointer: coarse) {
+    .hud-top-center .logo-banner {
+      padding: 4px 12px 5px;
+      border-width: 3px;
+    }
+    .hud-top-center .logo-banner .l1 { font-size: 13px; }
+    .hud-top-center .logo-banner .l2 { font-size: 11px; }
+    .hud-top-left { padding: 4px 10px 4px 4px; gap: 6px; top: 8px; left: 8px; }
+    .avatar-ring { width: 38px; height: 38px; }
+    .player-meta .p-name { font-size: 12px; max-width: 82px; }
+    .player-meta .p-xu { font-size: 11px; }
+    .energy-wrap { width: 84px; height: 12px; }
+    .time-chip { top: 60px; left: 10px; font-size: 10px; padding: 2px 8px; }
+    .hud-top-right { top: 8px; right: 8px; gap: 6px; }
+    .minimap-wrap { width: 72px; height: 72px; border-width: 3px; }
+    .minimap-zoom { width: 20px; height: 20px; font-size: 10px; }
+    .top-icons-grid { grid-template-columns: 34px; gap: 5px; }
+    .top-icons-grid .pill-btn { width: 34px; height: 34px; font-size: 14px; }
+    .hide-on-mobile { display: none !important; }
+    .chat-panel {
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 78px;
+      width: min(260px, 56vw);
+    }
+    .chat-panel .chat-body { height: 42px; font-size: 11px; }
+    .chat-panel.collapsed { width: 170px; }
+    .hotbar {
+      bottom: 10px;
+      padding: 5px 8px;
+      gap: 4px;
+    }
+    .hb-btn { min-width: 56px; padding: 3px 4px; }
+    .hb-btn .ico { font-size: 20px; }
+    .hb-btn .lbl { font-size: 10px; }
+    .hb-divider, .tool-slot { display: none; }
+    #joystickZone, #mobileActionBtn { display: flex; }
+    #interactHint { display: none !important; }
+    #emoteBar { bottom: 162px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- ===== IN-GAME HUD ===== -->
+<div id="hudLayer">
+  <!-- Top Left: Profile -->
+  <div class="hud-top-left interactive" id="profilePill" title="Xem tài khoản / Đăng xuất">
+    <div class="avatar-ring" id="hudAvatar"></div>
+    <div class="player-meta">
+      <div class="p-name" id="hudName">Khách Phan Thiết</div>
+      <div class="p-xu">🪙 Xu: <span id="hudXu">1.500</span></div>
+      <div class="energy-wrap">
+        <div class="energy-fill" id="energyFill" style="width:100%"></div>
+        <div class="energy-text" id="energyText">Thể lực: 100/100</div>
+      </div>
+    </div>
+  </div>
+  <div class="time-chip" id="timeChip">☀️ 09:30 • Quảng trường</div>
+
+  <!-- Top Center: Logo -->
+  <div class="hud-top-center">
+    <div class="logo-banner">
+      <span class="l1">PHAN THIẾT</span>
+      <span class="l2">THÂN YÊU</span>
+    </div>
+  </div>
+
+  <!-- Top Right: Controls + Minimap -->
+  <div class="hud-top-right interactive">
+    <div class="top-icons-grid">
+      <button class="pill-btn" id="btnSound" title="Bật/tắt âm thanh">🔊</button>
+      <button class="pill-btn hide-on-mobile" id="btnFullscreen" title="Toàn màn hình">⛶</button>
+      <button class="pill-btn" id="btnFriends" title="Bạn bè & Xếp hạng">✉️</button>
+      <button class="pill-btn hide-on-mobile" id="btnSettings" title="Cài đặt / Chu kỳ ngày đêm">⚙️</button>
+    </div>
+    <div class="minimap-wrap" id="minimapWrap" title="Bấm để mở bản đồ lớn (M)">
+      <canvas id="minimapCanvas" width="120" height="120"></canvas>
+      <div class="minimap-zoom" id="btnZoomToggle" title="Phóng to / thu nhỏ">🔍</div>
+    </div>
+  </div>
+
+  <!-- Bottom Left: Chat -->
+  <div class="chat-panel interactive" id="chatPanel">
+    <div class="chat-header">
+      <span class="chat-tab active" data-tab="world">Thế giới</span>
+      <span class="chat-tab" data-tab="near">Gần đây</span>
+      <button class="chat-close" id="btnToggleChat" title="Thu gọn / Mở chat">×</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-footer-bar">
+      <span><span class="online-dot"></span><span id="onlineCount">7 Online</span></span>
+      <span id="modeBadge">Chế độ Chơi thử</span>
+    </div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" maxlength="80" placeholder="Nhấn Enter để chat...">
+      <button id="btnSendChat">Gửi</button>
+    </div>
+  </div>
+
+  <!-- Context Hint (PC) -->
+  <div id="interactHint" class="interactive"></div>
+
+  <!-- Quick Emote Picker -->
+  <div id="emoteBar" class="interactive">
+    <button class="emote-pick" data-emote="👋">👋</button>
+    <button class="emote-pick" data-emote="❤️">❤️</button>
+    <button class="emote-pick" data-emote="😊">😊</button>
+    <button class="emote-pick" data-emote="🎉">🎉</button>
+    <button class="emote-pick" data-emote="🎣">🎣</button>
+  </div>
+
+  <!-- Bottom Center: Hotbar -->
+  <div class="hotbar interactive">
+    <button class="hb-btn" id="hbHome" title="Về nhà / Vào nhà (H)">
+      <span class="ico">🏠</span>
+      <span class="lbl">Nhà</span>
+    </button>
+    <button class="hb-btn" id="hbMap" title="Bản đồ Phan Thiết (M)">
+      <span class="ico">🗺️</span>
+      <span class="lbl">Bản đồ</span>
+    </button>
+    <button class="hb-btn" id="hbBag" title="Túi đồ & Nội thất (B)">
+      <span class="ico">🎒</span>
+      <span class="lbl">Túi đồ</span>
+    </button>
+    <button class="hb-btn" id="hbEmote" title="Biểu cảm nhanh (1-4)">
+      <span class="ico">😊</span>
+      <span class="lbl">Biểu cảm</span>
+    </button>
+    <div class="hb-divider"></div>
+    <div class="tool-slot selected" id="toolRod" title="Cần câu biển">🎣</div>
+    <div class="tool-slot" id="toolFood" title="Bánh căn hồi thể lực (+30)">🍱</div>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div id="joystickZone"><div id="joystickKnob"></div></div>
+  <button id="mobileActionBtn">
+    <span class="m-ico" id="mobileActIco">✋</span>
+    <span id="mobileActLbl">Tương tác</span>
+  </button>
+</div>
+
+<!-- ===== SCREEN 1: AUTH MODAL ===== -->
+<div class="overlay show" id="authOverlay">
+  <div class="cream-card">
+    <div class="logo-banner card-logo">
+      <span class="l1">PHAN THIẾT</span>
+      <span class="l2">THÂN YÊU</span>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+      <button class="auth-tab" data-auth-tab="signup">Đăng ký</button>
+    </div>
+
+    <button class="btn-main btn-google-login" id="btnGoogleLogin">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+      Đăng nhập với Google
+    </button>
+
+    <button class="btn-main btn-google-signup" id="btnGoogleSignup">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+      Đăng ký với Google
+    </button>
+
+    <div class="divider">hoặc</div>
+
+    <button class="btn-main btn-guest" id="btnGuestPlay">🎮 Chơi thử (Khách)</button>
+
+    <div class="tagline">Khám phá • Đi làm • Xây nhà • Chơi chung</div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: CHARACTER SELECT ===== -->
+<div class="overlay" id="charOverlay">
+  <div class="cream-card wide">
+    <div class="logo-banner card-logo">
+      <span class="l1">PHAN THIẾT</span>
+      <span class="l2">THÂN YÊU</span>
+    </div>
+    <div class="card-title">Chọn nhân vật của bạn</div>
+
+    <div class="gender-grid">
+      <div class="gender-card selected" data-gender="male">
+        <div class="check-badge">✓</div>
+        <div id="previewMale"></div>
+        <div class="gender-pill">Nam</div>
+      </div>
+      <div class="gender-card" data-gender="female">
+        <div class="check-badge">✓</div>
+        <div id="previewFemale"></div>
+        <div class="gender-pill">Nữ</div>
+      </div>
+    </div>
+
+    <div class="custom-row">
+      <div class="name-field">
+        <label class="field-label" for="charNameInput">Tên nhân vật</label>
+        <input class="name-input" id="charNameInput" type="text" maxlength="16" value="Duy Nguyễn" placeholder="Nhập tên của bạn...">
+      </div>
+      <div>
+        <span class="field-label">Màu áo</span>
+        <div class="swatch-row" id="swatchRow"></div>
+      </div>
+    </div>
+
+    <button class="btn-main btn-coral" id="btnStartGame">Bắt đầu khám phá</button>
+  </div>
+</div>
+
+<!-- ===== GENERIC MODAL (Shop / Friends / Map / Minigame / Settings) ===== -->
+<div class="overlay" id="genericOverlay">
+  <div class="cream-card wide" id="genericCard">
+    <button class="modal-close" id="btnCloseGeneric">×</button>
+    <div class="card-title" id="genericTitle">Tiêu đề</div>
+    <div id="genericContent"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. CẤU HÌNH FIREBASE (Dán cấu hình dự án Firebase của bạn để bật Online thật)
+   - Bật Authentication -> Google
+   - Bật Realtime Database
+   - Nếu để trống apiKey, game tự động chạy mượt ở Chế độ Chơi thử (Offline + NPC)
+============================================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyArlyR98vL7-qKV_byn-W9TziZ4kDE1nTs",
+  authDomain: "phan-thiet-than-yeu-e4223.firebaseapp.com",
+  databaseURL: "https://phan-thiet-than-yeu-e4223-default-rtdb.firebaseio.com",
+  projectId: "phan-thiet-than-yeu-e4223",
+  storageBucket: "phan-thiet-than-yeu-e4223.firebasestorage.app",
+  messagingSenderId: "315599437283",
+  appId: "1:315599437283:web:09a169441735f546c7f4d6",
+  measurementId: "G-4XBRFPK77Q"
+};
+
+/* ============================================================================
+   2. ÂM THANH TỔNG HỢP (Web Audio API - không cần file MP3 ngoài)
+============================================================================ */
+let soundEnabled = true;
+let audioCtx = null;
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTone(freq, dur = 0.09, type = 'sine', vol = 0.08, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+  g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+  o.connect(g);
+  g.connect(ctx.destination);
+  o.start(ctx.currentTime + delay);
+  o.stop(ctx.currentTime + delay + dur + 0.02);
+}
+const sfx = {
+  click: () => playTone(620, 0.06, 'triangle', 0.07),
+  coin: () => { playTone(880, 0.08, 'sine', 0.09); playTone(1175, 0.14, 'sine', 0.09, 0.07); },
+  fail: () => { playTone(260, 0.15, 'sawtooth', 0.05); playTone(200, 0.18, 'sawtooth', 0.05, 0.1); },
+  emote: () => playTone(740, 0.1, 'sine', 0.06),
+  door: () => { playTone(380, 0.07, 'triangle', 0.07); playTone(520, 0.1, 'triangle', 0.07, 0.06); }
+};
+
+/* ============================================================================
+   3. TIỆN ÍCH LƯU TRỮ (Safe localStorage) & TOAST
+============================================================================ */
+const STORAGE_KEY = 'phan_thiet_than_yeu_save_v1';
+const ACCOUNTS_KEY = 'phan_thiet_accounts_v1';
+let fbApp = null, fbAuth = null, fbDb = null;
+let fbUid = null;
+let fbSyncTimer = 0;
+
+function isFirebaseReady() {
+  return Boolean(firebaseConfig.apiKey && window.firebase);
+}
+
+function initFirebaseIfConfigured() {
+  if (!isFirebaseReady() || fbApp) return Boolean(fbApp);
+  try {
+    fbApp = firebase.initializeApp(firebaseConfig);
+    fbAuth = firebase.auth();
+    if (firebaseConfig.databaseURL) {
+      fbDb = firebase.database();
+      document.getElementById('modeBadge').textContent = '🌐 Online (Multiplayer)';
+    } else {
+      document.getElementById('modeBadge').textContent = '🔐 Google Auth (Chưa có DB)';
+    }
+    return true;
+  } catch (e) {
+    console.warn('Firebase init error:', e);
+    return false;
+  }
+}
+
+function loadAccountsMap() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveAccountsMap(map) {
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map)); } catch (e) {}
+}
+
+function loadSave(emailKey) {
+  try {
+    if (emailKey) {
+      const map = loadAccountsMap();
+      return map[emailKey.toLowerCase()] || null;
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function getPlayerPayload() {
+  return {
+    name: player.name,
+    gender: player.gender,
+    shirtColor: player.shirtColor,
+    email: player.email,
+    xu: player.xu,
+    energy: player.energy,
+    houseLevel: player.houseLevel,
+    houseLikes: player.houseLikes,
+    ownedFurniture: player.ownedFurniture,
+    placedFurniture: player.placedFurniture,
+    foodCount: player.foodCount,
+    fishCount: player.fishCount,
+    dragonCount: player.dragonCount,
+    sauceCount: player.sauceCount
+  };
+}
+
+function saveGame() {
+  const payload = getPlayerPayload();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    if (player.email) {
+      const map = loadAccountsMap();
+      map[player.email.toLowerCase()] = payload;
+      saveAccountsMap(map);
+    }
+  } catch (e) {}
+  // Đồng bộ dữ liệu nhân vật lên Firebase Realtime Database khi đăng nhập thật
+  if (fbDb && fbUid) {
+    fbDb.ref('users/' + fbUid).set(payload).catch(() => {});
+  }
+}
+
+// ===== MULTIPLAYER REALTIME DATABASE SYNC =====
+let mpStarted = false;
+function startMultiplayerSync() {
+  if (!fbDb || !fbUid || mpStarted) return;
+  mpStarted = true;
+  const myRef = fbDb.ref('players/' + fbUid);
+  myRef.onDisconnect().remove();
+  pushMyPresence();
+
+  fbDb.ref('players').on('value', snap => {
+    const data = snap.val() || {};
+    const list = [];
+    Object.keys(data).forEach(uid => {
+      if (uid === fbUid) return;
+      const p = data[uid];
+      if (!p || !p.name) return;
+      const old = onlinePlayers.find(o => o.id === uid);
+      list.push({
+        id: uid,
+        name: p.name,
+        gender: p.gender || 'male',
+        shirtColor: p.shirtColor || '#4FB6B2',
+        x: old ? old.x : (p.x || 900),
+        y: old ? old.y : (p.y || 720),
+        tx: p.x || 900,
+        ty: p.y || 720,
+        xu: p.xu || 0,
+        likes: p.houseLikes || 0,
+        emote: p.emote || null,
+        chatBubble: p.chatBubble || null,
+        vx: 0,
+        vy: 0,
+        walkPhase: old ? old.walkPhase : 0,
+        isRealPlayer: true
+      });
+    });
+    onlinePlayers = list;
+  });
+
+  fbDb.ref('chat').limitToLast(25).on('child_added', snap => {
+    const m = snap.val();
+    if (!m || !m.text) return;
+    if (m.uid === fbUid) return; // đã tự hiện ngay khi gửi
+    addChat(m.author || 'Người chơi', m.text);
+    const peer = onlinePlayers.find(p => p.id === m.uid);
+    if (peer) {
+      peer.chatBubble = m.text;
+      peer.chatTimer = 4.2;
+    }
+  });
+}
+
+function pushMyPresence() {
+  if (!fbDb || !fbUid || !gameStarted) return;
+  fbDb.ref('players/' + fbUid).set({
+    name: player.name,
+    gender: player.gender,
+    shirtColor: player.shirtColor,
+    x: Math.round(player.x),
+    y: Math.round(player.y),
+    xu: player.xu,
+    houseLikes: player.houseLikes,
+    emote: player.emote || null,
+    chatBubble: player.chatBubble || null,
+    scene: scene,
+    updatedAt: Date.now()
+  }).catch(() => {});
+}
+
+let toastTimer = null;
+function showToast(msg, ms = 2400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+/* ============================================================================
+   4. DỮ LIỆU GAME: MÀU ÁO, NỘI THẤT, ĐỊA DANH, NPC
+============================================================================ */
+const SHIRT_COLORS = ['#4FB6B2', '#F07152', '#F6C945', '#5DA9E9', '#7EC850'];
+
+const FURNITURE_CATALOG = [
+  { id: 'bed', name: 'Giường gỗ biển', icon: '🛏️', price: 300, desc: 'Ngủ hồi đầy Thể lực' },
+  { id: 'table', name: 'Bàn ghế mây', icon: '🪑', price: 220, desc: 'Góc tiếp bạn bè' },
+  { id: 'dragonpot', name: 'Chậu thanh long', icon: '🌵', price: 180, desc: 'Trang trí đặc trưng' },
+  { id: 'lantern', name: 'Đèn lồng ấm', icon: '🏮', price: 150, desc: 'Lung linh buổi tối' },
+  { id: 'tv', name: 'Tivi gia đình', icon: '📺', price: 450, desc: 'Tiện nghi hiện đại' },
+  { id: 'painting', name: 'Tranh biển Mũi Né', icon: '🖼️', price: 260, desc: 'Tăng tim cho nhà' },
+  { id: 'rug', name: 'Thảm dệt cát vàng', icon: '🧶', price: 200, desc: 'Ấm áp phòng khách' },
+  { id: 'plant', name: 'Cây dừa kiểng', icon: '🪴', price: 160, desc: 'Xanh mát không gian' }
+];
+
+const HOUSE_TIERS = [
+  { level: 1, name: 'Nhà cấp 4 ven biển', price: 0, width: 420, height: 300 },
+  { level: 2, name: 'Nhà vườn Thanh Long', price: 1200, width: 520, height: 360 },
+  { level: 3, name: 'Villa Đồi Cát Mũi Né', price: 3000, width: 620, height: 420 }
+];
+
+// Bản đồ thế giới Phan Thiết (1800 x 1200)
+const WORLD_W = 1800;
+const WORLD_H = 1200;
+
+const ZONES = [
+  { id: 'home', name: 'Nhà của bạn', ico: '🏠', x: 350, y: 270, r: 78, action: 'Vào nhà' },
+  { id: 'dragon', name: 'Vườn Thanh Long', ico: '🐉', x: 260, y: 690, r: 95, action: 'Thu hoạch' },
+  { id: 'sauce', name: 'Nhà thùng Nước mắm', ico: '🏺', x: 520, y: 515, r: 80, action: 'Đóng chai' },
+  { id: 'market', name: 'Chợ Phan Thiết', ico: '🏪', x: 460, y: 840, r: 92, action: 'Bán & Giao món' },
+  { id: 'tower', name: 'Tháp Nước Phan Thiết', ico: '🗼', x: 900, y: 610, r: 100, action: 'Check-in' },
+  { id: 'dunes', name: 'Đồi Cát Bay Mũi Né', ico: '🏜️', x: 1460, y: 260, r: 115, action: 'Trượt cát' },
+  { id: 'beach', name: 'Bãi biển Đồi Dương', ico: '🎣', x: 1360, y: 920, r: 110, action: 'Câu cá' }
+];
+
+const NPCS = [
+  { id: 'npc_na', name: 'Bé_Na', gender: 'female', color: '#F48FB1', x: 760, y: 620, tx: 760, ty: 620, speed: 52, xu: 4200, likes: 18, lines: ['Chào cả nhà! 😊', 'Hoàng hôn Đồi Dương đẹp quá!', 'Có ai ghé nhà mình chơi không?'] },
+  { id: 'npc_nam', name: 'Nam_PhanThiet', gender: 'male', color: '#5DA9E9', x: 1040, y: 560, tx: 1040, ty: 560, speed: 58, xu: 8900, likes: 24, lines: ['Đi câu cá không? 🎣', 'Nước mắm nhà thùng thơm ghê!', 'Hôm nay biển êm lắm!'] },
+  { id: 'npc_phong', name: 'Phong_99', gender: 'male', color: '#7EC850', x: 480, y: 870, tx: 480, ty: 870, speed: 50, xu: 6500, likes: 11, lines: ['Bánh căn nóng hổi đây!', 'Mới hái được thùng thanh long chín!'] },
+  { id: 'npc_may', name: 'Mây_Xanh', gender: 'female', color: '#80CBC4', x: 1280, y: 900, tx: 1280, ty: 900, speed: 46, xu: 12500, likes: 35, lines: ['Sóng biển mát rượi luôn 🌊', 'Tối nay dạo Tháp Nước nhé!'] },
+  { id: 'npc_linh', name: 'Linh_MuiNe', gender: 'female', color: '#F6C945', x: 1410, y: 310, tx: 1410, ty: 310, speed: 55, xu: 7300, likes: 29, lines: ['Đồi cát bay trượt đã lắm!', 'Nhớ ghé chợ ăn lẩu thả nha!'] },
+  { id: 'npc_tu', name: 'Tư_Biển', gender: 'male', color: '#E76F51', x: 540, y: 540, tx: 540, ty: 540, speed: 44, xu: 15200, likes: 41, lines: ['Nước mắm nhĩ nguyên chất đây!', 'Làm việc chăm chỉ mau lên Villa!'] }
+];
+
+const HOUSES_MAP = [
+  { owner: 'Nhà của bạn', x: 350, y: 240, roof: '#D95D39', wall: '#FFF2DC', isPlayer: true },
+  { owner: 'Nhà Bé_Na', x: 180, y: 300, roof: '#E07A5F', wall: '#FFE8D6' },
+  { owner: 'Nhà Phong_99', x: 520, y: 280, roof: '#5C7AEA', wall: '#FDF0D5' },
+  { owner: 'Nhà Mây_Xanh', x: 860, y: 310, roof: '#E07A5F', wall: '#FFF6E5' },
+  { owner: 'Nhà Linh_MuiNe', x: 1030, y: 290, roof: '#3D9970', wall: '#FFF0D9' }
+];
+
+/* ============================================================================
+   5. TRẠNG THÁI NGƯỜI CHƠI & CHẾ ĐỘ GAME
+============================================================================ */
+let scene = 'world'; // 'world' | 'house'
+let camera = { x: 900, y: 610, zoom: 1.0, targetZoom: 1.0 };
+let gameTimeMinutes = 9 * 60 + 30; // 09:30 sáng
+let timeSpeed = 0.6; // phút/giây (có thể đổi trong Cài đặt)
+let gameStarted = false;
+let authMode = 'login';
+let onlinePlayers = []; // cho chế độ Firebase thật sau này
+let lastTime = 0;
+let rafId = null;
+
+const player = {
+  id: 'me',
+  name: 'Duy Nguyễn',
+  email: '',
+  gender: 'male',
+  shirtColor: SHIRT_COLORS[0],
+  x: 900,
+  y: 720,
+  vx: 0,
+  vy: 0,
+  dir: 1, // 1 right, -1 left
+  walkPhase: 0,
+  moveTarget: null,
+  xu: 1500,
+  energy: 100,
+  maxEnergy: 100,
+  houseLevel: 1,
+  houseLikes: 5,
+  foodCount: 3,
+  fishCount: 0,
+  dragonCount: 0,
+  sauceCount: 0,
+  ownedFurniture: ['bed', 'table'],
+  placedFurniture: [
+    { id: 'bed', x: 80, y: 78 },
+    { id: 'table', x: 245, y: 175 }
+  ],
+  chatBubble: null,
+  chatTimer: 0,
+  emote: null,
+  emoteTimer: 0
+};
+
+// Áp dụng save cũ nếu có
+const existingSave = loadSave();
+if (existingSave) {
+  Object.assign(player, existingSave);
+}
+
+/* ============================================================================
+   6. SVG AVATAR HELPER (Dùng chung cho HUD & Màn chọn nhân vật)
+============================================================================ */
+function buildAvatarSVG(gender, shirtColor, size = 46) {
+  const hair = gender === 'female'
+    ? `<path d="M16 28 Q14 48 22 52 L42 52 Q50 48 48 28 Z" fill="#5A3520"/>`
+    : `<path d="M18 24 Q32 14 46 24 L45 30 Q32 23 19 30 Z" fill="#4A2E1B"/>`;
+  const outfit = gender === 'female'
+    ? `<path d="M21 44 L43 44 L48 61 L16 61 Z" fill="${shirtColor}" stroke="#4A2E1B" stroke-width="2"/>
+       <circle cx="28" cy="52" r="2.2" fill="#FFF8E1"/><circle cx="36" cy="55" r="2" fill="#FFE082"/>`
+    : `<rect x="21" y="44" width="22" height="12" rx="4" fill="${shirtColor}" stroke="#4A2E1B" stroke-width="2"/>
+       <rect x="22" y="55" width="9" height="7" rx="2" fill="#5B8FB9" stroke="#4A2E1B" stroke-width="1.5"/>
+       <rect x="33" y="55" width="9" height="7" rx="2" fill="#5B8FB9" stroke="#4A2E1B" stroke-width="1.5"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">
+    ${hair}
+    <circle cx="32" cy="31" r="13" fill="#FFD9B8" stroke="#4A2E1B" stroke-width="2.2"/>
+    <circle cx="27" cy="32" r="2" fill="#3B2314"/><circle cx="37" cy="32" r="2" fill="#3B2314"/>
+    <circle cx="23" cy="35" r="2.5" fill="#FF9AA2" opacity="0.65"/>
+    <circle cx="41" cy="35" r="2.5" fill="#FF9AA2" opacity="0.65"/>
+    <path d="M28 36.5 Q32 40.5 36 36.5" stroke="#4A2E1B" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <polygon points="32,7 7,24 57,24" fill="#F2D18F" stroke="#7A5226" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M18 19 Q32 16 46 19" stroke="#C99B4E" stroke-width="1.6" fill="none"/>
+    ${outfit}
+  </svg>`;
+}
+
+function refreshCharacterPreviews() {
+  document.getElementById('previewMale').innerHTML = buildAvatarSVG('male', player.shirtColor, 96);
+  document.getElementById('previewFemale').innerHTML = buildAvatarSVG('female', player.shirtColor, 96);
+  document.getElementById('hudAvatar').innerHTML = buildAvatarSVG(player.gender, player.shirtColor, 46);
+}
+
+function refreshSwatches() {
+  const row = document.getElementById('swatchRow');
+  row.innerHTML = '';
+  SHIRT_COLORS.forEach(c => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'swatch' + (player.shirtColor === c ? ' selected' : '');
+    d.style.background = c;
+    d.addEventListener('click', () => {
+      sfx.click();
+      player.shirtColor = c;
+      refreshSwatches();
+      refreshCharacterPreviews();
+    });
+    row.appendChild(d);
+  });
+}
+
+function refreshHUD() {
+  document.getElementById('hudName').textContent = player.name;
+  document.getElementById('hudXu').textContent = player.xu.toLocaleString('vi-VN');
+  const pct = Math.max(0, Math.min(100, Math.round((player.energy / player.maxEnergy) * 100)));
+  document.getElementById('energyFill').style.width = pct + '%';
+  document.getElementById('energyText').textContent = `Thể lực: ${Math.round(player.energy)}/${player.maxEnergy}`;
+  document.getElementById('hudAvatar').innerHTML = buildAvatarSVG(player.gender, player.shirtColor, 46);
+  document.getElementById('onlineCount').textContent = `${NPCS.length + 1 + onlinePlayers.length} Online`;
+
+  const hh = String(Math.floor(gameTimeMinutes / 60) % 24).padStart(2, '0');
+  const mm = String(Math.floor(gameTimeMinutes % 60)).padStart(2, '0');
+  const h = Math.floor(gameTimeMinutes / 60) % 24;
+  const phaseIco = (h >= 6 && h < 16) ? '☀️' : (h >= 16 && h < 19) ? '🌇' : '🌙';
+  const loc = scene === 'house' ? HOUSE_TIERS[player.houseLevel - 1].name : (nearestZone()?.name || 'Phan Thiết');
+  document.getElementById('timeChip').textContent = `${phaseIco} ${hh}:${mm} • ${loc}`;
+}
+
+/* ============================================================================
+   7. CHAT & BONG BÓNG TRÒ CHUYỆN
+============================================================================ */
+let chatTab = 'world';
+const chatMessages = [
+  { type: 'sys', text: 'Chào mừng đến với Phan Thiết Thân Yêu! 🌊' },
+  { author: 'Bé_Na', text: 'Chào cả nhà! 😊' },
+  { author: 'Nam_PhanThiet', text: 'Đi câu cá không? 🎣' }
+];
+function addChat(author, text, isSys = false) {
+  chatMessages.push({ author, text, type: isSys ? 'sys' : 'msg' });
+  if (chatMessages.length > 40) chatMessages.shift();
+  renderChat();
+}
+function renderChat() {
+  const body = document.getElementById('chatBody');
+  const list = chatTab === 'near' ? chatMessages.slice(-10) : chatMessages;
+  body.innerHTML = list.map(m =>
+    m.type === 'sys'
+      ? `<div class="chat-msg sys">${escapeHtml(m.text)}</div>`
+      : `<div class="chat-msg"><b>[${escapeHtml(m.author)}]:</b> ${escapeHtml(m.text)}</div>`
+  ).join('');
+  body.scrollTop = body.scrollHeight;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function sendPlayerChat() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  sfx.emote();
+  inp.value = '';
+  addChat(player.name, text);
+  player.chatBubble = text;
+  player.chatTimer = 4.2;
+  if (fbDb && fbUid) {
+    fbDb.ref('chat').push({ uid: fbUid, author: player.name, text, ts: Date.now() }).catch(() => {});
+    pushMyPresence();
+  }
+}
+
+/* ============================================================================
+   8. AUTH & CHARACTER SELECT FLOW
+============================================================================ */
+function openCharSelect(suggestedName) {
+  if (suggestedName) {
+    player.name = suggestedName;
+    document.getElementById('charNameInput').value = suggestedName;
+  } else {
+    document.getElementById('charNameInput').value = player.name || 'Duy Nguyễn';
+  }
+  document.getElementById('authOverlay').classList.remove('show');
+  document.getElementById('charOverlay').classList.add('show');
+  refreshSwatches();
+  refreshCharacterPreviews();
+}
+
+function enterGame() {
+  const rawName = document.getElementById('charNameInput').value.trim();
+  if (rawName) player.name = rawName.slice(0, 16);
+  document.getElementById('charOverlay').classList.remove('show');
+  document.getElementById('authOverlay').classList.remove('show');
+  document.getElementById('hudLayer').classList.add('active');
+  gameStarted = true;
+  refreshHUD();
+  renderChat();
+  saveGame();
+  startMultiplayerSync();
+  showToast(`Chào mừng ${player.name} về với Phan Thiết Thân Yêu! 🌴`);
+}
+
+function openLocalAccountModal(isSignup) {
+  const accounts = loadAccountsMap();
+  const savedKeys = Object.keys(accounts);
+  const title = isSignup ? '📝 Đăng ký tài khoản (Chế độ thử)' : '🔐 Đăng nhập tài khoản (Chế độ thử)';
+  const savedListHtml = (!isSignup && savedKeys.length)
+    ? `<div style="margin-bottom:10px;text-align:left;">
+         <div class="field-label">Tài khoản đã lưu trên máy:</div>
+         ${savedKeys.map(k => `<button type="button" class="mini-btn" style="margin:3px 4px 3px 0;" data-pick-email="${escapeHtml(k)}">${escapeHtml(accounts[k].name)} (${escapeHtml(k)})</button>`).join('')}
+       </div>`
+    : '';
+
+  openGeneric(title, `
+    <div style="font-size:12px;color:#7F5A36;margin-bottom:10px;font-weight:600;">
+      Dán <b>firebaseConfig</b> ở đầu file <code>index.html</code> để bật đăng nhập Google & chơi chung online thật. Hiện tại bạn có thể đăng ký/đăng nhập nhiều tài khoản riêng ngay trên máy!
+    </div>
+    ${savedListHtml}
+    <div style="text-align:left;display:flex;flex-direction:column;gap:8px;">
+      <div>
+        <label class="field-label" for="localEmailInp">Email Gmail</label>
+        <input class="name-input" id="localEmailInp" type="email" placeholder="tenban@gmail.com">
+      </div>
+      ${isSignup ? `<div>
+        <label class="field-label" for="localNameInp">Tên hiển thị</label>
+        <input class="name-input" id="localNameInp" type="text" maxlength="16" placeholder="Ví dụ: Duy Phan Thiết">
+      </div>` : ''}
+    </div>
+    <button class="btn-main btn-coral" id="btnLocalAuthSubmit" style="margin-top:12px;">${isSignup ? 'Tạo tài khoản & Chọn nhân vật' : 'Đăng nhập'}</button>
+  `);
+
+  document.querySelectorAll('[data-pick-email]').forEach(btn => {
+    btn.onclick = () => {
+      const em = btn.dataset.pickEmail;
+      const saved = loadSave(em);
+      if (saved) {
+        Object.assign(player, saved);
+        player.email = em;
+        closeGeneric();
+        enterGame();
+      }
+    };
+  });
+
+  document.getElementById('btnLocalAuthSubmit').onclick = () => {
+    const email = document.getElementById('localEmailInp').value.trim().toLowerCase();
+    if (!email || !email.includes('@')) {
+      showToast('Vui lòng nhập email hợp lệ!');
+      return;
+    }
+    const existing = loadSave(email);
+    if (isSignup) {
+      if (existing) {
+        showToast('Email này đã được đăng ký rồi! Hãy chuyển sang tab Đăng nhập.');
+        return;
+      }
+      const disp = (document.getElementById('localNameInp')?.value || '').trim() || email.split('@')[0];
+      player.email = email;
+      player.name = disp.slice(0, 16);
+      player.xu = 1500;
+      player.energy = 100;
+      player.houseLevel = 1;
+      player.houseLikes = 5;
+      player.ownedFurniture = ['bed', 'table'];
+      player.placedFurniture = [{ id: 'bed', x: 80, y: 78 }, { id: 'table', x: 245, y: 175 }];
+      closeGeneric();
+      openCharSelect(player.name);
+    } else {
+      if (!existing) {
+        showToast('Không tìm thấy tài khoản này! Hãy bấm Đăng ký trước.');
+        return;
+      }
+      Object.assign(player, existing);
+      player.email = email;
+      closeGeneric();
+      enterGame();
+    }
+  };
+}
+
+async function handleGoogleFlow(isSignup) {
+  sfx.click();
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  if (isHttp && initFirebaseIfConfigured() && fbAuth) {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const res = await fbAuth.signInWithPopup(provider);
+      const user = res.user;
+      fbUid = user.uid;
+      player.email = user.email || '';
+      let remoteData = null;
+      if (fbDb) {
+        const snap = await fbDb.ref('users/' + fbUid).once('value');
+        remoteData = snap.val();
+      } else {
+        remoteData = loadSave(player.email);
+      }
+      if (remoteData) {
+        Object.assign(player, remoteData);
+        if (isSignup) openCharSelect(player.name || user.displayName || 'Duy Nguyễn');
+        else enterGame();
+      } else {
+        player.name = (user.displayName || 'Người Phan Thiết').slice(0, 16);
+        openCharSelect(player.name);
+      }
+      showToast(`Đã đăng nhập Google: ${user.email} 🌐`);
+      return;
+    } catch (err) {
+      if (err && err.code === 'auth/operation-not-supported-in-this-environment') {
+        showToast('Đưa file lên web (https://) để đăng nhập Google thật — mở chế độ tài khoản trên máy!');
+        openLocalAccountModal(isSignup);
+        return;
+      }
+      showToast('Lỗi đăng nhập Google: ' + (err.message || 'Kiểm tra lại Firebase'));
+      return;
+    }
+  }
+  if (!isHttp) {
+    showToast('Cần đưa file lên web (https://) để mở popup Google — tạm dùng tài khoản trên máy!');
+  }
+  openLocalAccountModal(isSignup);
+}
+
+document.querySelectorAll('.auth-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    authMode = btn.dataset.authTab;
+    document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+document.getElementById('btnGoogleLogin').addEventListener('click', () => handleGoogleFlow(false));
+document.getElementById('btnGoogleSignup').addEventListener('click', () => handleGoogleFlow(true));
+document.getElementById('btnGuestPlay').addEventListener('click', () => {
+  sfx.click();
+  openCharSelect(existingSave?.name || 'Duy Nguyễn');
+});
+
+document.querySelectorAll('.gender-card').forEach(card => {
+  card.addEventListener('click', () => {
+    sfx.click();
+    player.gender = card.dataset.gender;
+    document.querySelectorAll('.gender-card').forEach(c => c.classList.toggle('selected', c === card));
+    refreshCharacterPreviews();
+  });
+});
+document.getElementById('btnStartGame').addEventListener('click', () => {
+  sfx.coin();
+  enterGame();
+});
+
+/* ============================================================================
+   9. MODALS: NHÀ RIÊNG, TÚI ĐỒ/NỘI THẤT, BẠN BÈ, BẢN ĐỒ, MINI-GAME, CÀI ĐẶT
+============================================================================ */
+function openGeneric(title, html) {
+  document.getElementById('genericTitle').textContent = title;
+  document.getElementById('genericContent').innerHTML = html;
+  document.getElementById('genericOverlay').classList.add('show');
+}
+function closeGeneric() {
+  stopMinigame();
+  document.getElementById('genericOverlay').classList.remove('show');
+}
+document.getElementById('btnCloseGeneric').addEventListener('click', () => { sfx.click(); closeGeneric(); });
+document.getElementById('genericOverlay').addEventListener('click', e => {
+  if (e.target.id === 'genericOverlay') closeGeneric();
+});
+
+function enterHouse() {
+  sfx.door();
+  scene = 'house';
+  const tier = HOUSE_TIERS[player.houseLevel - 1];
+  player.x = tier.width / 2;
+  player.y = tier.height - 46;
+  player.moveTarget = null;
+  refreshHUD();
+  showToast(`Đang ở trong ${tier.name} • Bấm 🛏️ để ngủ hồi thể lực`);
+}
+function exitHouse() {
+  sfx.door();
+  scene = 'world';
+  player.x = 350;
+  player.y = 325;
+  player.moveTarget = null;
+  refreshHUD();
+  showToast('Đã ra khu dân cư Phan Thiết!');
+}
+
+function openBagShop() {
+  sfx.click();
+  const tier = HOUSE_TIERS[player.houseLevel - 1];
+  const nextTier = HOUSE_TIERS[player.houseLevel];
+  const upgradeHtml = nextTier
+    ? `<button class="mini-btn coral" id="btnUpgradeHouse">Nâng cấp lên ${nextTier.name} (${nextTier.price.toLocaleString('vi-VN')} Xu)</button>`
+    : `<div style="font-size:12px;font-weight:700;color:#2E7D32;">🏆 Nhà bạn đã đạt cấp tối đa (Villa Mũi Né)!</div>`;
+
+  const itemsHtml = FURNITURE_CATALOG.map(it => {
+    const owned = player.ownedFurniture.includes(it.id);
+    return `<div class="item-card">
+      <div class="i-ico">${it.icon}</div>
+      <div class="i-name">${it.name}</div>
+      <div class="i-sub">${it.desc}</div>
+      <button class="mini-btn ${owned ? 'green' : ''}" data-buy="${it.id}">${owned ? 'Đã sở hữu' : it.price + ' Xu'}</button>
+    </div>`;
+  }).join('');
+
+  openGeneric('🎒 Túi đồ & Cửa hàng Nội thất', `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:12px;font-weight:700;margin-bottom:10px;">
+      <span>🪙 ${player.xu.toLocaleString('vi-VN')} Xu</span> •
+      <span>🍱 Bánh căn: ${player.foodCount}</span> •
+      <span>🐟 Cá: ${player.fishCount}</span> •
+      <span>🐉 Thanh long: ${player.dragonCount}</span> •
+      <span>🏺 Nước mắm: ${player.sauceCount}</span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="mini-btn green" id="btnBuyFood">Mua Bánh căn (60 Xu)</button>
+      <button class="mini-btn" id="btnSellAll">Bán đặc sản đang có</button>
+      ${upgradeHtml}
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:#7F5A36;margin-top:8px;">Nội thất đặt trong ${tier.name}</div>
+    <div class="list-grid">${itemsHtml}</div>
+  `);
+
+  document.getElementById('btnBuyFood').onclick = () => {
+    if (player.xu < 60) return showToast('Chưa đủ 60 Xu!');
+    player.xu -= 60; player.foodCount++;
+    sfx.coin(); saveGame(); refreshHUD(); openBagShop();
+  };
+  document.getElementById('btnSellAll').onclick = () => {
+    const earned = player.fishCount * 95 + player.dragonCount * 75 + player.sauceCount * 110;
+    if (earned === 0) return showToast('Bạn chưa có đặc sản để bán!');
+    player.fishCount = 0; player.dragonCount = 0; player.sauceCount = 0;
+    player.xu += earned;
+    sfx.coin(); saveGame(); refreshHUD(); openBagShop();
+    showToast(`Đã bán đặc sản tại Chợ, nhận +${earned} Xu! 🪙`);
+  };
+  const upBtn = document.getElementById('btnUpgradeHouse');
+  if (upBtn) {
+    upBtn.onclick = () => {
+      if (player.xu < nextTier.price) return showToast(`Cần ${nextTier.price.toLocaleString('vi-VN')} Xu để nâng cấp!`);
+      player.xu -= nextTier.price;
+      player.houseLevel++;
+      sfx.coin(); saveGame(); refreshHUD(); openBagShop();
+      showToast(`Chúc mừng! Bạn đã lên ${nextTier.name}! 🏡`);
+    };
+  }
+  document.querySelectorAll('[data-buy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.buy;
+      const item = FURNITURE_CATALOG.find(x => x.id === id);
+      if (player.ownedFurniture.includes(id)) {
+        showToast('Đồ này đã có sẵn trong nhà của bạn!');
+        return;
+      }
+      if (player.xu < item.price) return showToast(`Cần ${item.price} Xu để mua ${item.name}!`);
+      player.xu -= item.price;
+      player.ownedFurniture.push(id);
+      const tierNow = HOUSE_TIERS[player.houseLevel - 1];
+      player.placedFurniture.push({
+        id,
+        x: 65 + Math.random() * (tierNow.width - 130),
+        y: 65 + Math.random() * (tierNow.height - 140)
+      });
+      player.houseLikes += 2;
+      sfx.coin(); saveGame(); refreshHUD(); openBagShop();
+      showToast(`Đã đặt ${item.name} vào nhà! (+2 Tim nhà ❤️)`);
+    };
+  });
+}
+
+function openFriendsBoard() {
+  sfx.click();
+  const everyone = [
+    { id: 'me', name: player.name + ' (Bạn)', xu: player.xu, likes: player.houseLikes, isMe: true },
+    ...onlinePlayers.map(p => ({ id: p.id, name: '🌐 ' + p.name, xu: p.xu, likes: p.likes, x: p.x, y: p.y })),
+    ...NPCS.map(n => ({ id: n.id, name: n.name, xu: n.xu, likes: n.likes, x: n.x, y: n.y }))
+  ].sort((a, b) => b.xu - a.xu);
+
+  const rows = everyone.map((p, idx) => `
+    <div class="friend-row">
+      <div>
+        <div style="font-weight:800;font-size:13px;">#${idx + 1} ${escapeHtml(p.name)}</div>
+        <div style="font-size:11.5px;color:#7F5A36;font-weight:700;">🪙 ${p.xu.toLocaleString('vi-VN')} Xu • ❤️ ${p.likes} Tim</div>
+      </div>
+      ${p.isMe ? `<span style="font-size:11px;font-weight:800;color:#2E7D32;">Online</span>`
+        : `<button class="mini-btn" data-tp="${p.id}">Tới gặp</button>`}
+    </div>
+  `).join('');
+
+  openGeneric('✉️ Bạn bè Online & Bảng xếp hạng', `<div>${rows}</div>`);
+  document.querySelectorAll('[data-tp]').forEach(btn => {
+    btn.onclick = () => {
+      const target = onlinePlayers.find(p => p.id === btn.dataset.tp) || NPCS.find(n => n.id === btn.dataset.tp);
+      if (target) {
+        scene = 'world';
+        player.x = target.x + 28;
+        player.y = target.y + 18;
+        player.moveTarget = null;
+        sfx.door();
+        closeGeneric();
+        refreshHUD();
+        showToast(`Đã dịch chuyển tới chỗ ${target.name}!`);
+      }
+    };
+  });
+}
+
+function openWorldMap() {
+  sfx.click();
+  const cards = ZONES.map(z => `
+    <div class="item-card">
+      <div class="i-ico">${z.ico}</div>
+      <div class="i-name">${z.name}</div>
+      <button class="mini-btn coral" data-go="${z.id}">Tới ngay</button>
+    </div>
+  `).join('');
+  openGeneric('🗺️ Bản đồ Phan Thiết', `<div class="list-grid">${cards}</div>`);
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.onclick = () => {
+      const z = ZONES.find(x => x.id === btn.dataset.go);
+      if (z) {
+        scene = 'world';
+        player.x = z.x;
+        player.y = z.y + (z.id === 'home' ? 60 : 35);
+        player.moveTarget = null;
+        sfx.door();
+        closeGeneric();
+        refreshHUD();
+        showToast(`Đã đến ${z.name}!`);
+      }
+    };
+  });
+}
+
+function openSettings() {
+  sfx.click();
+  openGeneric('⚙️ Cài đặt & Chu kỳ Ngày/Đêm', `
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <div style="font-size:13px;font-weight:700;">Chọn khung giờ yêu thích:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <button class="mini-btn" id="setMorning">☀️ Buổi sáng (09:00)</button>
+        <button class="mini-btn coral" id="setSunset">🌇 Hoàng hôn (17:30)</button>
+        <button class="mini-btn" id="setNight" style="background:#2C3E50;">🌙 Buổi tối (20:30)</button>
+      </div>
+      <div style="width:100%;height:1px;background:#DFC3A0;margin:6px 0;"></div>
+      <div style="font-size:12px;color:#7F5A36;font-weight:600;">Phím tắt PC: WASD di chuyển • Shift chạy • E tương tác • Enter chat • H về nhà • B túi đồ • M bản đồ • 1-4 biểu cảm</div>
+      <button class="mini-btn coral" id="btnLogout" style="margin-top:6px;">Đăng xuất / Đổi nhân vật</button>
+    </div>
+  `);
+  document.getElementById('setMorning').onclick = () => { gameTimeMinutes = 9 * 60; refreshHUD(); showToast('Đã chuyển sang buổi sáng nắng đẹp!'); };
+  document.getElementById('setSunset').onclick = () => { gameTimeMinutes = 17.5 * 60; refreshHUD(); showToast('Hoàng hôn Phan Thiết thật ấm áp!'); };
+  document.getElementById('setNight').onclick = () => { gameTimeMinutes = 20.5 * 60; refreshHUD(); showToast('Đèn đường phố biển đã bật sáng!'); };
+  document.getElementById('btnLogout').onclick = () => {
+    if (fbDb && fbUid) { fbDb.ref('players/' + fbUid).remove().catch(() => {}); }
+    if (fbAuth) { fbAuth.signOut().catch(() => {}); }
+    mpStarted = false; fbUid = null;
+    closeGeneric();
+    gameStarted = false;
+    document.getElementById('hudLayer').classList.remove('active');
+    document.getElementById('authOverlay').classList.add('show');
+  };
+}
+
+/* ============================================================================
+   10. MINI-GAME ĐI LÀM KIẾM XU (Câu cá / Thanh long / Nước mắm / Chợ / Trượt cát)
+============================================================================ */
+let mgInterval = null;
+function stopMinigame() {
+  if (mgInterval) { clearInterval(mgInterval); mgInterval = null; }
+}
+
+function startWorkMinigame(zoneId) {
+  if (zoneId === 'home') {
+    if (scene === 'house') exitHouse(); else enterHouse();
+    return;
+  }
+  if (zoneId === 'tower') {
+    sfx.coin();
+    player.emote = '❤️';
+    player.emoteTimer = 2.6;
+    player.xu += 40;
+    saveGame(); refreshHUD();
+    showToast('Check-in Tháp Nước Phan Thiết! (+40 Xu 📸)');
+    return;
+  }
+
+  const jobs = {
+    beach: { title: '🎣 Câu cá Bãi biển Đồi Dương', rewardXu: 140, cost: 12, itemKey: 'fishCount', itemName: 'Cá tươi', btn: 'Giật cần ngay!' },
+    dragon: { title: '🐉 Thu hoạch Vườn Thanh Long', rewardXu: 120, cost: 10, itemKey: 'dragonCount', itemName: 'Thanh long đỏ', btn: 'Hái trái chín!' },
+    sauce: { title: '🏺 Đóng chai Nước mắm Phan Thiết', rewardXu: 165, cost: 14, itemKey: 'sauceCount', itemName: 'Chai nước mắm', btn: 'Đóng nắp chuẩn!' },
+    market: { title: '🏪 Giao món tại Chợ Phan Thiết', rewardXu: 150, cost: 12, itemKey: 'foodCount', itemName: 'Phần bánh căn', btn: 'Giao món ngay!' },
+    dunes: { title: '🏜️ Trượt cát Đồi Cát Bay', rewardXu: 110, cost: 10, itemKey: null, itemName: 'Sao nắng', btn: 'Bật nhảy đúng nhịp!' }
+  };
+  const job = jobs[zoneId];
+  if (!job) return;
+  if (player.energy < job.cost) {
+    showToast(`Hết Thể lực! Về nhà ngủ hoặc ăn Bánh căn (🍱) để hồi phục nhé!`);
+    return;
+  }
+
+  const zoneLeft = 28 + Math.random() * 40;
+  const zoneWidth = 22;
+  openGeneric(job.title, `
+    <div style="font-size:13px;font-weight:700;color:#7F5A36;">Bấm nút khi thanh trượt chạy vào <b>vùng xanh</b>! (Tốn ${job.cost} Thể lực)</div>
+    <div class="mg-bar">
+      <div class="mg-zone" style="left:${zoneLeft}%;width:${zoneWidth}%"></div>
+      <div class="mg-cursor" id="mgCursor" style="left:0%"></div>
+    </div>
+    <button class="btn-main btn-coral" id="btnMgHit">${job.btn}</button>
+  `);
+
+  let pos = 0, dir = 1.9;
+  stopMinigame();
+  mgInterval = setInterval(() => {
+    pos += dir;
+    if (pos >= 96) { pos = 96; dir = -Math.abs(dir); }
+    if (pos <= 0) { pos = 0; dir = Math.abs(dir); }
+    const cur = document.getElementById('mgCursor');
+    if (cur) cur.style.left = pos + '%';
+  }, 16);
+
+  document.getElementById('btnMgHit').onclick = () => {
+    stopMinigame();
+    player.energy = Math.max(0, player.energy - job.cost);
+    const hit = pos >= zoneLeft - 2 && pos <= zoneLeft + zoneWidth + 2;
+    if (hit) {
+      player.xu += job.rewardXu;
+      if (job.itemKey) player[job.itemKey]++;
+      sfx.coin();
+      showToast(`Xuất sắc! Nhận +${job.rewardXu} Xu${job.itemName ? ' & +1 ' + job.itemName : ''}! 🎉`);
+      addChat(player.name, `Vừa hoàn thành ${job.title}!`);
+    } else {
+      const small = Math.round(job.rewardXu * 0.35);
+      player.xu += small;
+      sfx.fail();
+      showToast(`Hơi lệch nhịp rồi! Vẫn nhận công +${small} Xu.`);
+    }
+    saveGame(); refreshHUD(); closeGeneric();
+  };
+}
+
+function restInHouse() {
+  player.energy = player.maxEnergy;
+  player.emote = '💤';
+  player.emoteTimer = 2.0;
+  sfx.coin();
+  saveGame(); refreshHUD();
+  showToast('Đã nghỉ ngơi trên giường êm ái! Thể lực hồi 100/100 ✨');
+}
+
+function eatFood() {
+  if (player.foodCount <= 0) {
+    showToast('Hết Bánh căn rồi! Vào Túi đồ (B) để mua thêm nhé.');
+    return;
+  }
+  if (player.energy >= player.maxEnergy) {
+    showToast('Thể lực đã đầy rồi!');
+    return;
+  }
+  player.foodCount--;
+  player.energy = Math.min(player.maxEnergy, player.energy + 30);
+  player.emote = '😋';
+  player.emoteTimer = 2;
+  sfx.coin();
+  saveGame(); refreshHUD();
+  showToast(`Ăn Bánh căn Phan Thiết ngon quá! (+30 Thể lực, còn ${player.foodCount} phần)`);
+}
+
+/* ============================================================================
+   11. ĐIỀU KHIỂN PC (WASD + Chuột + Zoom) & MOBILE (Joystick ảo)
+============================================================================ */
+const keys = {};
+window.addEventListener('keydown', e => {
+  if (!gameStarted) return;
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+    if (e.key === 'Escape') document.activeElement.blur();
+    if (e.key === 'Enter' && document.activeElement.id === 'chatInput') sendPlayerChat();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === 'enter') { e.preventDefault(); document.getElementById('chatPanel').classList.remove('collapsed'); document.getElementById('chatInput').focus(); }
+  else if (k === 'escape') { closeGeneric(); document.getElementById('emoteBar').classList.remove('show'); }
+  else if (k === 'e' || k === ' ') { e.preventDefault(); triggerContextAction(); }
+  else if (k === 'h') { if (scene === 'house') exitHouse(); else enterHouse(); }
+  else if (k === 'b') { openBagShop(); }
+  else if (k === 'm') { openWorldMap(); }
+  else if (['1','2','3','4'].includes(k)) {
+    const em = ['👋','❤️','😊','🎉'][parseInt(k, 10) - 1];
+    player.emote = em; player.emoteTimer = 2.6; sfx.emote();
+  }
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimapCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Click to move / interact
+canvas.addEventListener('pointerdown', e => {
+  if (!gameStarted || document.getElementById('genericOverlay').classList.contains('show')) return;
+  ensureAudio();
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+
+  if (scene === 'house') {
+    const tier = HOUSE_TIERS[player.houseLevel - 1];
+    const ox = (window.innerWidth - tier.width) / 2;
+    const oy = (window.innerHeight - tier.height) / 2;
+    const hx = sx - ox, hy = sy - oy;
+    if (hx >= 0 && hx <= tier.width && hy >= 0 && hy <= tier.height) {
+      // Check exit door
+      if (Math.hypot(hx - tier.width / 2, hy - (tier.height - 16)) < 48) { exitHouse(); return; }
+      // Check bed rest
+      const bed = player.placedFurniture.find(f => f.id === 'bed');
+      if (bed && Math.hypot(hx - bed.x, hy - bed.y) < 42) { restInHouse(); return; }
+      player.moveTarget = { x: Math.max(30, Math.min(tier.width - 30, hx)), y: Math.max(40, Math.min(tier.height - 25, hy)) };
+    }
+    return;
+  }
+
+  const wx = (sx - window.innerWidth / 2) / camera.zoom + camera.x;
+  const wy = (sy - window.innerHeight / 2) / camera.zoom + camera.y;
+  player.moveTarget = { x: Math.max(40, Math.min(WORLD_W - 40, wx)), y: Math.max(40, Math.min(WORLD_H - 40, wy)) };
+
+  // Nếu bấm gần 1 khu vực khi đã đứng gần -> kích hoạt luôn
+  for (const z of ZONES) {
+    if (Math.hypot(wx - z.x, wy - z.y) < z.r && Math.hypot(player.x - z.x, player.y - z.y) < z.r + 75) {
+      startWorkMinigame(z.id);
+      return;
+    }
+  }
+});
+
+// Mouse wheel zoom
+canvas.addEventListener('wheel', e => {
+  if (scene !== 'world') return;
+  camera.targetZoom = Math.max(0.65, Math.min(1.65, camera.targetZoom - e.deltaY * 0.0008));
+}, { passive: true });
+
+// Virtual Joystick
+const joyZone = document.getElementById('joystickZone');
+const joyKnob = document.getElementById('joystickKnob');
+let joyVec = { x: 0, y: 0 }, joyActive = false;
+function updateJoy(clientX, clientY) {
+  const r = joyZone.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = clientX - cx, dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  const maxR = 40;
+  if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
+  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joyVec = { x: dx / maxR, y: dy / maxR };
+}
+joyZone.addEventListener('pointerdown', e => {
+  e.stopPropagation(); joyActive = true;
+  joyZone.setPointerCapture(e.pointerId);
+  updateJoy(e.clientX, e.clientY);
+});
+joyZone.addEventListener('pointermove', e => {
+  if (joyActive) { e.stopPropagation(); updateJoy(e.clientX, e.clientY); }
+});
+const resetJoy = () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(-50%, -50%)'; };
+joyZone.addEventListener('pointerup', resetJoy);
+joyZone.addEventListener('pointercancel', resetJoy);
+
+function nearestZone() {
+  if (scene === 'house') return null;
+  let best = null, bd = 9999;
+  for (const z of ZONES) {
+    const d = Math.hypot(player.x - z.x, player.y - z.y);
+    if (d < z.r + 36 && d < bd) { bd = d; best = z; }
+  }
+  return best;
+}
+
+function triggerContextAction() {
+  if (scene === 'house') {
+    const tier = HOUSE_TIERS[player.houseLevel - 1];
+    if (Math.hypot(player.x - tier.width / 2, player.y - (tier.height - 20)) < 68) exitHouse();
+    else restInHouse();
+    return;
+  }
+  const z = nearestZone();
+  if (z) startWorkMinigame(z.id);
+  else showToast('Di chuyển lại gần địa điểm (Tháp Nước, Bãi biển, Chợ, Vườn, Nhà) để tương tác!');
+}
+
+/* ============================================================================
+   12. UI EVENT LISTENERS
+============================================================================ */
+document.getElementById('btnSound').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) sfx.click();
+});
+document.getElementById('btnFullscreen').addEventListener('click', () => {
+  sfx.click();
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+});
+document.getElementById('btnFriends').addEventListener('click', openFriendsBoard);
+document.getElementById('btnSettings').addEventListener('click', openSettings);
+document.getElementById('profilePill').addEventListener('click', openSettings);
+document.getElementById('minimapWrap').addEventListener('click', openWorldMap);
+document.getElementById('btnZoomToggle').addEventListener('click', e => {
+  e.stopPropagation();
+  sfx.click();
+  camera.targetZoom = camera.targetZoom > 1.05 ? 0.8 : 1.25;
+});
+document.getElementById('btnToggleChat').addEventListener('click', () => {
+  sfx.click();
+  document.getElementById('chatPanel').classList.toggle('collapsed');
+});
+document.querySelectorAll('.chat-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    sfx.click();
+    chatTab = t.dataset.tab;
+    document.querySelectorAll('.chat-tab').forEach(x => x.classList.toggle('active', x === t));
+    renderChat();
+  });
+});
+document.getElementById('btnSendChat').addEventListener('click', sendPlayerChat);
+document.getElementById('hbHome').addEventListener('click', () => { if (scene === 'house') exitHouse(); else enterHouse(); });
+document.getElementById('hbMap').addEventListener('click', openWorldMap);
+document.getElementById('hbBag').addEventListener('click', openBagShop);
+document.getElementById('hbEmote').addEventListener('click', () => {
+  sfx.click();
+  document.getElementById('emoteBar').classList.toggle('show');
+});
+document.querySelectorAll('.emote-pick').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.emote();
+    player.emote = btn.dataset.emote;
+    player.emoteTimer = 2.6;
+    document.getElementById('emoteBar').classList.remove('show');
+  });
+});
+document.getElementById('toolFood').addEventListener('click', eatFood);
+document.getElementById('toolRod').addEventListener('click', () => {
+  sfx.click();
+  if (scene === 'world' && Math.hypot(player.x - 1360, player.y - 920) < 160) startWorkMinigame('beach');
+  else showToast('Ra Bãi biển Đồi Dương để câu cá nhé! 🎣');
+});
+document.getElementById('interactHint').addEventListener('click', triggerContextAction);
+document.getElementById('mobileActionBtn').addEventListener('click', triggerContextAction);
+
+/* ============================================================================
+   13. VẼ BẢN ĐỒ PHAN THIẾT & NHÂN VẬT CHIBI (60 FPS)
+============================================================================ */
+function drawPalm(x, y, t, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  // Bóng đổ
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.beginPath(); ctx.ellipse(12, 6, 26, 10, 0, 0, Math.PI * 2); ctx.fill();
+  // Thân cây cong
+  ctx.strokeStyle = '#8B5E3C';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(-8, -28, 4, -56); ctx.stroke();
+  // Lá dừa đung đưa
+  const sway = Math.sin(t * 1.4 + x * 0.02) * 0.08;
+  ctx.translate(4, -56);
+  ctx.rotate(sway);
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI * 2 / 6) * i);
+    ctx.fillStyle = i % 2 === 0 ? '#3E9C4A' : '#58B35C';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(18, -12, 34, 4);
+    ctx.quadraticCurveTo(16, 4, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawHouseExterior(h) {
+  ctx.save();
+  ctx.translate(h.x, h.y);
+  // Bóng
+  ctx.fillStyle = 'rgba(70,40,10,0.18)';
+  ctx.beginPath(); ctx.roundRect(-60, -24, 126, 68, 12); ctx.fill();
+  // Tường
+  ctx.fillStyle = h.wall;
+  ctx.strokeStyle = '#6E4726';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-58, -32, 116, 68, 8); ctx.fill(); ctx.stroke();
+  // Mái ngói
+  ctx.fillStyle = h.roof;
+  ctx.beginPath(); ctx.moveTo(-66, -24); ctx.lineTo(0, -72); ctx.lineTo(66, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Cửa gỗ
+  ctx.fillStyle = h.isPlayer ? '#E76F51' : '#8D5524';
+  ctx.beginPath(); ctx.roundRect(-16, 2, 32, 34, [6, 6, 0, 0]); ctx.fill(); ctx.stroke();
+  // Cửa sổ
+  ctx.fillStyle = '#A8E1F5';
+  ctx.fillRect(-46, -4, 22, 18); ctx.strokeRect(-46, -4, 22, 18);
+  ctx.fillRect(24, -4, 22, 18); ctx.strokeRect(24, -4, 22, 18);
+  // Bảng tên chủ nhà
+  ctx.fillStyle = h.isPlayer ? '#FFF4D2' : 'rgba(255,255,255,0.9)';
+  ctx.strokeStyle = h.isPlayer ? '#E76F51' : '#8D5524';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-54, -92, 108, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5C3618';
+  ctx.font = 'bold 11.5px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(h.owner, 0, -77);
+  ctx.restore();
+}
+
+function drawWaterTower(x, y, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  // Sân gạch quảng trường
+  ctx.fillStyle = '#E5DEC9';
+  ctx.strokeStyle = '#9E8C72';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(-155, -110, 310, 220, 28); ctx.fill(); ctx.stroke();
+  // Bồn hoa 4 góc
+  const beds = [[-110,-68],[110,-68],[-110,68],[110,68]];
+  beds.forEach(([bx, by]) => {
+    ctx.fillStyle = '#8BC34A';
+    ctx.strokeStyle = '#6D5037';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(bx - 30, by - 22, 60, 44, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FF8FA3'; ctx.beginPath(); ctx.arc(bx - 12, by - 4, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(bx + 10, by + 6, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF'; ctx.beginPath(); ctx.arc(bx + 2, by - 8, 3.5, 0, Math.PI * 2); ctx.fill();
+  });
+  // Bóng tháp
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath(); ctx.ellipse(18, 22, 42, 18, 0, 0, Math.PI * 2); ctx.fill();
+  // Thân tháp nước Phan Thiết (bát giác đỏ-trắng)
+  ctx.fillStyle = '#D95D39';
+  ctx.strokeStyle = '#5C3618';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-26, 20); ctx.lineTo(-18, -74); ctx.lineTo(18, -74); ctx.lineTo(26, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#FFF5E1';
+  ctx.fillRect(-10, -70, 20, 86);
+  // Phần đầu lầu nước
+  ctx.fillStyle = '#FFF5E1';
+  ctx.beginPath(); ctx.roundRect(-28, -104, 56, 32, 6); ctx.fill(); ctx.stroke();
+  // Cửa sổ vòm
+  ctx.fillStyle = '#62B6CB';
+  [-15, 0, 15].forEach(wx => { ctx.beginPath(); ctx.roundRect(wx - 4, -95, 8, 16, 4); ctx.fill(); });
+  // Mái ngói đỏ
+  ctx.fillStyle = '#C84B31';
+  ctx.beginPath(); ctx.moveTo(-36, -102); ctx.lineTo(0, -134); ctx.lineTo(36, -102); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Đèn trên đỉnh
+  const glow = 0.5 + 0.5 * Math.sin(t * 3);
+  ctx.fillStyle = `rgba(255, 220, 115, ${0.4 + glow * 0.5})`;
+  ctx.beginPath(); ctx.arc(0, -138, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawDragonGarden(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#A8D582';
+  ctx.strokeStyle = '#6D8F4E';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-130, -90, 260, 180, 18); ctx.fill(); ctx.stroke();
+  for (let r = -1; r <= 1; r++) {
+    for (let c = -2; c <= 2; c++) {
+      const px = c * 46, py = r * 52;
+      ctx.fillStyle = '#B8B8B8';
+      ctx.fillRect(px - 4, py - 24, 8, 28);
+      ctx.fillStyle = '#2E7D32';
+      ctx.beginPath(); ctx.ellipse(px, py - 24, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E91E63';
+      ctx.beginPath(); ctx.arc(px - 10, py - 20, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 9, py - 26, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#FFF4D2'; ctx.strokeStyle = '#5C3618'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-68, -110, 136, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5C3618'; ctx.font = 'bold 11.5px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Vườn Thanh Long', 0, -95);
+  ctx.restore();
+}
+
+function drawFishSauceWorkshop(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#6D4C41';
+  ctx.strokeStyle = '#3E2723';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-80, -45, 160, 82, 10); ctx.fill(); ctx.stroke();
+  // Mái
+  ctx.fillStyle = '#8D6E63';
+  ctx.beginPath(); ctx.roundRect(-88, -68, 176, 38, 8); ctx.fill(); ctx.stroke();
+  // Thùng gỗ ủ chượp
+  [-46, 0, 46].forEach(bx => {
+    ctx.fillStyle = '#C08552'; ctx.beginPath(); ctx.arc(bx, 18, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#9C4A1A'; ctx.beginPath(); ctx.arc(bx, 18, 12, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#FFF4D2'; ctx.strokeStyle = '#5C3618'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-78, -92, 156, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5C3618'; ctx.font = 'bold 11.5px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Nhà thùng Nước mắm', 0, -77);
+  ctx.restore();
+}
+
+function drawMarket(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#E6D5B8';
+  ctx.beginPath(); ctx.roundRect(-100, -55, 200, 110, 18); ctx.fill();
+  const umbrellas = [
+    { ox: -52, oy: -12, c1: '#E76F51', c2: '#FFF' },
+    { ox: 46, oy: -8, c1: '#0096C7', c2: '#FFE5B4' },
+    { ox: -4, oy: 24, c1: '#F4A261', c2: '#2A9D8F' }
+  ];
+  umbrellas.forEach(u => {
+    ctx.fillStyle = '#8D5524'; ctx.fillRect(u.ox - 26, u.oy + 4, 52, 20);
+    ctx.fillStyle = u.c1; ctx.beginPath(); ctx.arc(u.ox, u.oy, 28, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = u.c2; ctx.beginPath(); ctx.arc(u.ox, u.oy, 18, Math.PI, 0); ctx.fill();
+  });
+  ctx.fillStyle = '#FFF4D2'; ctx.strokeStyle = '#5C3618'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-62, -78, 124, 22, 11); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5C3618'; ctx.font = 'bold 11.5px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Chợ Phan Thiết', 0, -63);
+  ctx.restore();
+}
+
+function drawBasketBoat(x, y, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath(); ctx.ellipse(4, 6, 26, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#B88454';
+  ctx.strokeStyle = '#5C3618';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(0, 0, 25, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7D512C';
+  ctx.beginPath(); ctx.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#E0C097'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-18, -4); ctx.lineTo(18, 6); ctx.stroke();
+  ctx.restore();
+}
+
+function drawCharacter(ch, t) {
+  ctx.save();
+  ctx.translate(ch.x, ch.y);
+  const moving = Math.hypot(ch.vx || 0, ch.vy || 0) > 6;
+  const bob = moving ? Math.abs(Math.sin((ch.walkPhase || 0) * 10)) * 4 : Math.sin(t * 2.5 + ch.x * 0.05) * 1.2;
+
+  // Bóng dưới chân
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(0, 4, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.translate(0, -bob);
+  // Chân
+  ctx.fillStyle = '#5C3618';
+  ctx.fillRect(-7, -3, 5, 7);
+  ctx.fillRect(2, -3, 5, 7);
+
+  // Thân áo / váy
+  ctx.strokeStyle = '#4A2E1B';
+  ctx.lineWidth = 2;
+  if (ch.gender === 'female') {
+    ctx.fillStyle = ch.shirtColor || ch.color;
+    ctx.beginPath(); ctx.moveTo(-10, -20); ctx.lineTo(10, -20); ctx.lineTo(14, -2); ctx.lineTo(-14, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = ch.shirtColor || ch.color;
+    ctx.beginPath(); ctx.roundRect(-10, -21, 20, 15, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5B8FB9';
+    ctx.fillRect(-9, -8, 18, 7); ctx.strokeRect(-9, -8, 18, 7);
+  }
+
+  // Đầu
+  ctx.fillStyle = '#FFD9B8';
+  ctx.beginPath(); ctx.arc(0, -31, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Mắt & má hồng
+  ctx.fillStyle = '#3B2314';
+  ctx.beginPath(); ctx.arc(-4.5, -30, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(4.5, -30, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,140,155,0.6)';
+  ctx.beginPath(); ctx.arc(-8, -27, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(8, -27, 2.5, 0, Math.PI * 2); ctx.fill();
+
+  // Nón lá Phan Thiết
+  ctx.fillStyle = '#F2D18F';
+  ctx.strokeStyle = '#7A5226';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, -54); ctx.lineTo(-22, -37); ctx.lineTo(22, -37); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Tên trên đầu
+  ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = ch.id === 'me' ? '#D95D39' : '#3B2314';
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 3;
+  ctx.strokeText(ch.name, 0, -59);
+  ctx.fillText(ch.name, 0, -59);
+
+  // Bong bóng chat
+  if (ch.chatBubble) {
+    ctx.font = '600 11.5px "Be Vietnam Pro", sans-serif';
+    const w = Math.max(54, ctx.measureText(ch.chatBubble).width + 20);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#6E4726';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-w / 2, -98, w, 26, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3B2314';
+    ctx.fillText(ch.chatBubble, 0, -81);
+  } else if (ch.emote) {
+    ctx.font = '22px sans-serif';
+    ctx.fillText(ch.emote, 0, -76 - Math.sin(t * 6) * 3);
+  }
+  ctx.restore();
+}
+
+function drawWorld(t) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  ctx.fillStyle = '#F5DFB6';
+  ctx.fillRect(0, 0, vw, vh);
+
+  ctx.save();
+  ctx.translate(vw / 2, vh / 2);
+  ctx.scale(camera.zoom, camera.zoom);
+  ctx.translate(-camera.x, -camera.y);
+
+  // Nền cỏ & đường cát Phan Thiết
+  ctx.fillStyle = '#F7E1B5';
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  // Khu Đồi Cát Bay (góc trên phải)
+  ctx.fillStyle = '#F4A261';
+  ctx.beginPath();
+  ctx.moveTo(1160, 0); ctx.lineTo(WORLD_W, 0); ctx.lineTo(WORLD_W, 520);
+  ctx.quadraticCurveTo(1480, 480, 1260, 320);
+  ctx.quadraticCurveTo(1140, 210, 1160, 0);
+  ctx.fill();
+  ctx.fillStyle = '#E68A45';
+  ctx.beginPath();
+  ctx.moveTo(1280, 0); ctx.lineTo(WORLD_W, 0); ctx.lineTo(WORLD_W, 340);
+  ctx.quadraticCurveTo(1540, 240, 1280, 0); ctx.fill();
+  ctx.fillStyle = '#FFF4D2'; ctx.strokeStyle = '#5C3618'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(1380, 165, 148, 24, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#5C3618'; ctx.font = 'bold 12px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Đồi Cát Bay Mũi Né', 1454, 181);
+
+  // Thảm cỏ ven khu dân cư
+  ctx.fillStyle = '#C9E4A0';
+  ctx.beginPath(); ctx.roundRect(80, 150, 1020, 250, 50); ctx.fill();
+
+  // Đường chính nối các khu
+  ctx.strokeStyle = '#F2C994';
+  ctx.lineWidth = 66;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(350, 310); ctx.lineTo(900, 370); ctx.lineTo(900, 610);
+  ctx.lineTo(460, 840); ctx.moveTo(900, 610); ctx.lineTo(1360, 920);
+  ctx.stroke();
+
+  // Bãi biển Đồi Dương & Sóng biển góc dưới phải
+  const waveShift = Math.sin(t * 2) * 12;
+  ctx.fillStyle = '#FBE3B5';
+  ctx.beginPath();
+  ctx.moveTo(950, WORLD_H); ctx.lineTo(WORLD_W, 640); ctx.lineTo(WORLD_W, WORLD_H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#48CAE4';
+  ctx.beginPath();
+  ctx.moveTo(1060 + waveShift, WORLD_H); ctx.lineTo(WORLD_W, 740 + waveShift * 0.5); ctx.lineTo(WORLD_W, WORLD_H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#0096C7';
+  ctx.beginPath();
+  ctx.moveTo(1180 + waveShift, WORLD_H); ctx.lineTo(WORLD_W, 820 + waveShift * 0.5); ctx.lineTo(WORLD_W, WORLD_H); ctx.closePath(); ctx.fill();
+  // Bọt sóng trắng
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(1065 + waveShift, WORLD_H); ctx.lineTo(WORLD_W, 742 + waveShift * 0.5); ctx.stroke();
+
+  // Địa danh
+  drawDragonGarden(260, 690);
+  drawFishSauceWorkshop(520, 515);
+  drawMarket(460, 840);
+  drawWaterTower(900, 610, t);
+  HOUSES_MAP.forEach(drawHouseExterior);
+  drawBasketBoat(1330, 835, 0.3);
+  drawBasketBoat(1430, 880, -0.4);
+  drawBasketBoat(1540, 960, 0.15 + Math.sin(t * 1.8) * 0.08);
+
+  // Vòng sáng điểm tương tác gần người chơi
+  const nz = nearestZone();
+  if (nz) {
+    ctx.strokeStyle = `rgba(231,111,81,${0.55 + Math.sin(t * 6) * 0.3})`;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.arc(nz.x, nz.y, nz.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Nhân vật + NPC sắp xếp theo Y để tạo chiều sâu
+  const actors = [...NPCS, ...onlinePlayers, player].sort((a, b) => a.y - b.y);
+  actors.forEach(ch => drawCharacter(ch, t));
+
+  // Hàng dừa
+  const palms = [
+    [680, 410, 0.95], [1080, 690, 1.0], [1160, 740, 0.85],
+    [1290, 740, 1.0], [1560, 660, 1.1], [160, 480, 0.9], [760, 940, 0.95]
+  ];
+  palms.forEach(([px, py, sc]) => drawPalm(px, py, t, sc));
+
+  ctx.restore();
+
+  // Hiệu ứng Ngày / Hoàng hôn / Đêm
+  const h = Math.floor(gameTimeMinutes / 60) % 24;
+  if (h >= 16 && h < 19) {
+    ctx.fillStyle = 'rgba(255, 132, 60, 0.16)';
+    ctx.fillRect(0, 0, vw, vh);
+  } else if (h >= 19 || h < 6) {
+    ctx.fillStyle = 'rgba(18, 32, 68, 0.42)';
+    ctx.fillRect(0, 0, vw, vh);
+  }
+}
+
+function drawHouseInterior(t) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  ctx.fillStyle = '#3B6E8C';
+  ctx.fillRect(0, 0, vw, vh);
+  const tier = HOUSE_TIERS[player.houseLevel - 1];
+  const ox = (vw - tier.width) / 2, oy = (vh - tier.height) / 2;
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  // Sàn gỗ ấm
+  ctx.fillStyle = '#E8C391';
+  ctx.strokeStyle = '#6E4726';
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.roundRect(0, 0, tier.width, tier.height, 18); ctx.fill(); ctx.stroke();
+  // Tường trên
+  ctx.fillStyle = '#FFF3DC';
+  ctx.fillRect(4, 4, tier.width - 8, 52);
+  ctx.fillStyle = '#6E4726';
+  ctx.font = 'bold 14px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`🏡 ${tier.name} • ❤️ ${player.houseLikes} Tim`, tier.width / 2, 34);
+
+  // Cửa ra ngoài
+  ctx.fillStyle = '#D95D39';
+  ctx.beginPath(); ctx.roundRect(tier.width / 2 - 36, tier.height - 22, 72, 22, [8, 8, 0, 0]); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+  ctx.fillText('Ra ngoài', tier.width / 2, tier.height - 7);
+
+  // Nội thất đã đặt
+  player.placedFurniture.forEach(f => {
+    const info = FURNITURE_CATALOG.find(x => x.id === f.id);
+    if (!info) return;
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.arc(f.x, f.y, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(info.icon, f.x, f.y + 11);
+  });
+
+  drawCharacter(player, t);
+  ctx.restore();
+}
+
+function drawMinimap() {
+  miniCtx.fillStyle = '#F7E1B5';
+  miniCtx.fillRect(0, 0, 120, 120);
+  // Biển
+  miniCtx.fillStyle = '#0096C7';
+  miniCtx.beginPath(); miniCtx.moveTo(76, 120); miniCtx.lineTo(120, 74); miniCtx.lineTo(120, 120); miniCtx.closePath(); miniCtx.fill();
+  // Đồi cát
+  miniCtx.fillStyle = '#F4A261';
+  miniCtx.fillRect(78, 0, 42, 40);
+  // Điểm địa danh
+  const sx = 120 / WORLD_W, sy = 120 / WORLD_H;
+  ZONES.forEach(z => {
+    miniCtx.fillStyle = z.id === 'home' ? '#E76F51' : '#5C3618';
+    miniCtx.beginPath(); miniCtx.arc(z.x * sx, z.y * sy, 3.2, 0, Math.PI * 2); miniCtx.fill();
+  });
+  // NPC & người chơi thật
+  NPCS.forEach(n => {
+    miniCtx.fillStyle = '#43A047';
+    miniCtx.beginPath(); miniCtx.arc(n.x * sx, n.y * sy, 2.2, 0, Math.PI * 2); miniCtx.fill();
+  });
+  onlinePlayers.forEach(p => {
+    miniCtx.fillStyle = '#2979FF';
+    miniCtx.beginPath(); miniCtx.arc(p.x * sx, p.y * sy, 3.0, 0, Math.PI * 2); miniCtx.fill();
+  });
+  // Người chơi
+  if (scene === 'world') {
+    miniCtx.fillStyle = '#FF3D00';
+    miniCtx.strokeStyle = '#fff';
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath(); miniCtx.arc(player.x * sx, player.y * sy, 4, 0, Math.PI * 2); miniCtx.fill(); miniCtx.stroke();
+  }
+}
+
+/* ============================================================================
+   14. VÒNG LẶP GAME CHÍNH (UPDATE + RENDER)
+============================================================================ */
+let npcChatCooldown = 5.5;
+function update(dt) {
+  gameTimeMinutes = (gameTimeMinutes + dt * timeSpeed) % (24 * 60);
+
+  // Di chuyển người chơi
+  let ix = joyVec.x, iy = joyVec.y;
+  if (keys['w'] || keys['arrowup']) iy -= 1;
+  if (keys['s'] || keys['arrowdown']) iy += 1;
+  if (keys['a'] || keys['arrowleft']) ix -= 1;
+  if (keys['d'] || keys['arrowright']) ix += 1;
+
+  const sprint = keys['shift'] ? 1.5 : 1.0;
+  const speed = 195 * sprint;
+
+  if (gameStarted && (Math.abs(ix) > 0.05 || Math.abs(iy) > 0.05)) {
+    const len = Math.hypot(ix, iy);
+    player.vx = (ix / Math.max(1, len)) * speed;
+    player.vy = (iy / Math.max(1, len)) * speed;
+    player.moveTarget = null;
+  } else if (gameStarted && player.moveTarget) {
+    const dx = player.moveTarget.x - player.x;
+    const dy = player.moveTarget.y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 8) {
+      player.vx = (dx / d) * speed;
+      player.vy = (dy / d) * speed;
+    } else {
+      player.vx = 0; player.vy = 0; player.moveTarget = null;
+    }
+  } else {
+    player.vx = 0; player.vy = 0;
+  }
+
+  if (scene === 'world') {
+    player.x = Math.max(36, Math.min(WORLD_W - 36, player.x + player.vx * dt));
+    player.y = Math.max(50, Math.min(WORLD_H - 36, player.y + player.vy * dt));
+  } else {
+    const tier = HOUSE_TIERS[player.houseLevel - 1];
+    player.x = Math.max(26, Math.min(tier.width - 26, player.x + player.vx * dt));
+    player.y = Math.max(66, Math.min(tier.height - 22, player.y + player.vy * dt));
+  }
+  if (Math.hypot(player.vx, player.vy) > 5) player.walkPhase += dt;
+
+  // Timer chat bubble & emote
+  if (player.chatTimer > 0) { player.chatTimer -= dt; if (player.chatTimer <= 0) player.chatBubble = null; }
+  if (player.emoteTimer > 0) { player.emoteTimer -= dt; if (player.emoteTimer <= 0) player.emote = null; }
+
+  // Camera mượt
+  camera.zoom += (camera.targetZoom - camera.zoom) * Math.min(1, dt * 8);
+  camera.x += (player.x - camera.x) * Math.min(1, dt * 6);
+  camera.y += (player.y - camera.y) * Math.min(1, dt * 6);
+
+  // NPC tự đi dạo & chat
+  NPCS.forEach(n => {
+    const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy);
+    if (d < 8 || Math.random() < dt * 0.15) {
+      n.tx = 180 + Math.random() * 1360;
+      n.ty = 260 + Math.random() * 680;
+    } else {
+      n.vx = (dx / d) * n.speed;
+      n.vy = (dy / d) * n.speed;
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+      n.walkPhase = (n.walkPhase || 0) + dt * 0.8;
+    }
+    if (n.chatTimer > 0) { n.chatTimer -= dt; if (n.chatTimer <= 0) n.chatBubble = null; }
+  });
+
+  // Làm mượt vị trí người chơi thật (Firebase Multiplayer)
+  onlinePlayers.forEach(p => {
+    const dx = p.tx - p.x, dy = p.ty - p.y;
+    p.vx = dx * 6; p.vy = dy * 6;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (Math.hypot(p.vx, p.vy) > 5) p.walkPhase += dt;
+    if (p.chatTimer > 0) { p.chatTimer -= dt; if (p.chatTimer <= 0) p.chatBubble = null; }
+  });
+  if (fbDb && fbUid && gameStarted) {
+    fbSyncTimer += dt;
+    if (fbSyncTimer >= 0.12) { fbSyncTimer = 0; pushMyPresence(); }
+  }
+
+  npcChatCooldown -= dt;
+  if (gameStarted && npcChatCooldown <= 0) {
+    npcChatCooldown = 8 + Math.random() * 6;
+    const n = NPCS[Math.floor(Math.random() * NPCS.length)];
+    const msg = n.lines[Math.floor(Math.random() * n.lines.length)];
+    n.chatBubble = msg;
+    n.chatTimer = 4.2;
+    addChat(n.name, msg);
+  }
+
+  // Context hint (PC) & nút Mobile
+  const hint = document.getElementById('interactHint');
+  const mIco = document.getElementById('mobileActIco');
+  const mLbl = document.getElementById('mobileActLbl');
+  if (gameStarted && scene === 'world') {
+    const z = nearestZone();
+    if (z) {
+      hint.textContent = `[E] ${z.ico} ${z.action} — ${z.name}`;
+      hint.classList.add('show');
+      mIco.textContent = z.ico;
+      mLbl.textContent = z.action;
+    } else {
+      hint.classList.remove('show');
+      mIco.textContent = '✋';
+      mLbl.textContent = 'Tương tác';
+    }
+  } else if (gameStarted && scene === 'house') {
+    hint.textContent = '[E] 🛏️ Nghỉ ngơi hồi Thể lực / Ra cửa để về phố';
+    hint.classList.add('show');
+    mIco.textContent = '🛏️';
+    mLbl.textContent = 'Nghỉ ngơi';
+  }
+}
+
+let hudTick = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+  lastTime = ts;
+  update(dt);
+  if (scene === 'house') drawHouseInterior(ts / 1000);
+  else drawWorld(ts / 1000);
+  drawMinimap();
+  hudTick += dt;
+  if (gameStarted && hudTick > 0.6) { hudTick = 0; refreshHUD(); }
+  rafId = requestAnimationFrame(loop);
+}
+
+window.addEventListener('load', () => {
+  refreshSwatches();
+  refreshCharacterPreviews();
+  renderChat();
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
